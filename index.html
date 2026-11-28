@@ -844,7 +844,7 @@
             <span class="search-ico">🔍</span>
             <input id="searchInput" class="search-input" type="search" placeholder="搜：封面 / 字体 / 合规 / 热点…" />
           </div>
-          <a class="studio-link" href="http://127.0.0.1:4399" target="_blank" title="打开本地运行的 AMY 创作工坊桌面/Web工作台">✦ 打开 AMY 工作台 ↗</a>
+          <button class="studio-link" type="button" onclick="openShareModal()" title="分享本手册或了解 AMY 创作工坊">✦ 分享 / 加入工坊</button>
         </div>
       </header>
 
@@ -853,6 +853,37 @@
   </div>
 
   <div class="toast" id="toast">已复制到剪贴板</div>
+
+  <!-- Share & Join Studio Modal (Guest-friendly, zero dead local links) -->
+  <div id="shareModal" onclick="if(event.target===this)closeShareModal()" style="display:none;position:fixed;inset:0;background:rgba(16,36,44,0.55);backdrop-filter:blur(4px);z-index:120;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#ffffff;border:1px solid #e3e6e0;border-radius:18px;max-width:460px;width:100%;padding:26px 26px 22px;box-shadow:0 20px 50px rgba(16,36,44,0.22);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+            <defs><linearGradient id="smG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6d38"/><stop offset="100%" stop-color="#df441c"/></linearGradient></defs>
+            <rect width="64" height="64" rx="15" fill="url(#smG)"/>
+            <path d="M32 13L13 51h9.2l4-8.8h11.6l4 8.8H51L32 13zm0 13.4l4.1 9.2h-8.2L32 26.4z" fill="#ffffff"/>
+            <path d="M43.5 14.5l6 6-31 31-2.5-2.5z" fill="#ff6d38" opacity="0.88"/>
+          </svg>
+          <div>
+            <div style="font-size:17px;font-weight:800;color:#112a33;">AMY 创作工坊 · 创作者手册</div>
+            <div style="font-size:11.5px;color:#7a8d94;">12 套跨 Agent 技能 · 30+ 场景提示词</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeShareModal()" style="border:none;background:#f3f5f3;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;color:#53666e;">✕</button>
+      </div>
+      <p style="margin:0 0 14px;font-size:13.5px;line-height:1.7;color:#53666e;">
+        本手册涵盖视频号全链路创作方法论（热点采集 → 素材搜索 → 账号定位 → 爆款写稿 → 数字人 → 剪辑 → 封面 → 合规自查），所有提示词均支持直接复制给 AI 工具使用。
+      </p>
+      <div style="padding:12px 14px;background:#eff5f1;border-left:3.5px solid #6f9e81;border-radius:8px;font-size:12.5px;line-height:1.65;color:#233f32;margin-bottom:18px;">
+        <strong>私密邀请制说明：</strong>「AMY 创作工坊」桌面端与定制模板库目前面向好友与共创伙伴开放邀请体验，如需交流或申请专属邀请码，欢迎直接微信联系 AMY。
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="btn-copy" style="width:100%;padding:11px 16px;" onclick="copyShareLink(this)">📋 一键复制本手册分享链接发给好友</button>
+        <button type="button" class="btn-copy alt" style="width:100%;padding:10px 16px;" onclick="closeShareModal();go('one-shot');">✦ 查看「一句成片」全链路指令 →</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -1463,7 +1494,7 @@
         <p class="hero-sub">核对跨 Agent 技能目录、本机渲染依赖与数字人连接状态，确保换任何电脑或 AI 工具都能 5 分钟无缝复活。</p>
         ${renderPrepTable([
           ['技能单一真相源', '项目接续/GitHub发布准备/amy-video-skills/skills/（共 12 套标准 SKILL.md，已同步私有 GitHub 仓库）。'],
-          ['桌面工作台入口', '打开 /Applications/AMY创作工坊.app（内置本地 Web 服务 http://127.0.0.1:4399，顶部点「✦ 提示词」即可打开本网页手册）。'],
+          ['桌面工作台入口', 'AMY 创作工坊桌面端右上角点击「✦ 提示词 ↗」直达本在线手册；无桌面端也可直接收藏本网页独立复制使用。'],
           ['本机渲染环境', 'macOS Apple Silicon 统一使用 /usr/bin/arch -arm64 调用 Python3（Whisper / Pillow）与 Swift（Apple Vision 逐帧抠像）。'],
           ['外接素材盘', '调用大型 B-roll 前先确认 /Volumes/SANDISK SSD 已挂载；重要密钥只存系统安全目录，绝不入 Git。']
         ])}
@@ -1698,6 +1729,19 @@
       searchQuery = '';
       document.getElementById('searchInput').value = '';
       render();
+    };
+
+    window.openShareModal = function () {
+      const m = document.getElementById('shareModal');
+      if (m) m.style.display = 'flex';
+    };
+    window.closeShareModal = function () {
+      const m = document.getElementById('shareModal');
+      if (m) m.style.display = 'none';
+    };
+    window.copyShareLink = function (btn) {
+      const url = location.href.split('#')[0];
+      copyText(`分享一份「AMY 创作工坊 · 视频号全链路创作与提示词手册」（含 12 套技能、30+ 场景提示词与合规清单），点开即可直接复制使用：\n${url}`, btn);
     };
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
